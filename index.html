@@ -1280,10 +1280,14 @@ document.getElementById("fileInput").addEventListener("change", async e => {
   statusEl.textContent = `読み込み中: ${file.name} ...`;
   try {
     let added = [];
-    if (file.name.toLowerCase().endsWith(".xlsx")) {
+    const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+    const isZip = head[0] === 0x50 && head[1] === 0x4b && head[2] === 0x03 && head[3] === 0x04;
+    if (isZip || file.name.toLowerCase().endsWith(".xlsx")) {
       added = await parseXlsxFile(file);
     } else {
-      const items = parseCsvText(await file.text());
+      const text = await file.text();
+      if (/[\u0000-\u0008\ufffd]/.test(text.slice(0, 4000))) throw new Error("Excel（.xlsx）またはCSVのファイルではないようです。「英単語トレーニング_アプリ用データ.xlsx」を選んでください。");
+      const items = parseCsvText(text);
       if (items.length) {
         added = [{
           id: "imp_" + Date.now(),

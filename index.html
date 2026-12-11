@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="英単語" />
+<meta name="theme-color" content="#2563eb" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<link rel="icon" href="icon-192.png" />
+<title>英単語・英熟語トレーニング</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --sub: #334155;
+    --soft: #f1f5f9;
+    --line: #cbd5e1;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #16a34a;
+    --success-soft: #f0fdf4;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+  }
+  :root { color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
+    --bg:#0b1220; --card:#131c2e; --text:#e5e7eb; --muted:#9ca3af; --border:#243047;
+    --primary:#3b82f6; --primary-dark:#93c5fd; --primary-soft:#1e293b;
+    --success:#4ade80; --success-soft:#052e16; --danger:#f87171; --danger-soft:#3b0d0d;
+    --warn:#fbbf24; --warn-soft:#3a2a06; --soft:#1b2638; --line:#334155; --sub:#cbd5e1; } }
+  :root[data-theme=dark] {
+    color-scheme: dark;
+    --bg:#0b1220; --card:#131c2e; --text:#e5e7eb; --muted:#9ca3af; --border:#243047;
+    --primary:#3b82f6; --primary-dark:#93c5fd; --primary-soft:#1e293b;
+    --success:#4ade80; --success-soft:#052e16; --danger:#f87171; --danger-soft:#3b0d0d;
+    --warn:#fbbf24; --warn-soft:#3a2a06; --soft:#1b2638; --line:#334155; --sub:#cbd5e1; }
+  :root[data-theme=light] { color-scheme: light; }
+  input, select, textarea { font-size: 16px !important; color: var(--text); background: var(--card); }
+  .app-title, h2 { color: var(--text) !important; }
+  .msg-line { font-size: 0.85rem; color: var(--danger); margin: 8px 0 0; font-weight: 700; }
+  .sync-line { font-size: 0.78rem; color: var(--muted); margin: 6px 0 0; }
+  claude-share { --claude-radius: 10px; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: calc(18px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+  }
+  .header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .app-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .app-sub {
+    margin: 2px 0 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .data-bar {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .data-bar select {
+    flex: 1 1 240px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    background: var(--card);
+    font-weight: 600;
+  }
+  .upload-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .upload-btn:hover { background: var(--soft); }
+  .upload-status {
+    width: 100%;
+    font-size: 0.8rem;
+    color: var(--primary-dark);
+    margin-top: 2px;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .section-label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--sub);
+    margin: 0 0 8px;
+  }
+  .group { margin-bottom: 16px; }
+  .group:last-child { margin-bottom: 0; }
+  .seg-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .seg-btn {
+    flex: 1 1 auto;
+    min-width: 84px;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--sub);
+    cursor: pointer;
+    text-align: center;
+  }
+  .seg-btn.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary-dark);
+    font-weight: 700;
+  }
+  .range-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .range-row input[type="number"] {
+    width: 92px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .range-row select {
+    flex: 1 1 170px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 0.88rem;
+    background: var(--card);
+  }
+  .check-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: var(--sub);
+    cursor: pointer;
+  }
+  .primary-btn {
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .primary-btn:hover { background: var(--primary-dark); }
+  .secondary-btn {
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--sub);
+    cursor: pointer;
+  }
+  .secondary-btn:hover { background: var(--soft); }
+  .danger-btn {
+    padding: 8px 12px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: var(--danger);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .q-word {
+    font-size: 1.48rem;
+    font-weight: 800;
+    color: var(--text);
+    margin: 12px 0 16px;
+    word-break: break-word;
+  }
+  .choice-list {
+    display: grid;
+    gap: 9px;
+  }
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .choice-btn:hover:not(:disabled) { background: var(--soft); border-color: #94a3b8; }
+  .choice-btn.correct { background: var(--success-soft); border-color: var(--success); color: #14532d; }
+  .choice-btn.wrong { background: var(--danger-soft); border-color: var(--danger); color: #7f1d1d; }
+  .feedback-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .feedback-box.ok { background: var(--success-soft); border: 1px solid #86efac; color: #14532d; }
+  .feedback-box.ng { background: var(--danger-soft); border: 1px solid #fca5a5; color: #7f1d1d; }
+  .flashcard {
+    border: 2px solid #dbeafe;
+    border-radius: 16px;
+    padding: 28px 18px;
+    text-align: center;
+    cursor: pointer;
+    background: #f8fbff;
+    margin-bottom: 12px;
+  }
+  .flashcard .ans-text {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed #bfdbfe;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+  .answer-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .answer-input:focus { outline: none; border-color: var(--primary); }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+  .stat-box {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-val { font-size: 1.2rem; font-weight: 800; color: var(--text); }
+  .stat-lbl { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+  .note-small { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+  .review-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin-top: 10px;
+  }
+  .review-table th, .review-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 7px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .hidden { display: none !important; }
+  * { min-width: 0; }
+  body { overflow-x: clip; }
+  .data-bar select { width: 100%; max-width: 100%; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1 class="app-title">英単語・英熟語トレーニング</h1>
+        <p class="app-sub" id="datasetSubtitle">読み込み中...</p>
+      </div>
+    </div>
+    <div class="data-bar">
+      <select id="datasetSelect" aria-label="教材を選択"></select>
+      <label class="upload-btn">
+        Excel (.xlsx) / CSV 読込
+        <input type="file" id="fileInput" accept=".xlsx,.csv,.txt" class="hidden" />
+      </label>
+      <button class="secondary-btn hidden" id="removeDsBtn" style="padding:8px 12px;font-size:0.85rem;">この教材を削除</button>
+      <div class="upload-status hidden" id="uploadStatus"></div>
+    </div>
+    <div class="hidden" id="onboard" style="margin-top:12px;padding:12px;border-radius:12px;background:var(--primary-soft);font-size:0.92rem;">
+      <b>はじめに：単語データを読み込んでください</b><br>
+      上の「Excel (.xlsx) / CSV 読込」を押し、Googleドライブ（またはファイル）アプリから
+      「英単語トレーニング_アプリ用データ.xlsx」を選びます。読み込んだ教材はこのiPhoneに保存され、次回からは読み込み不要です。
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="practice">4択で練習</button>
+    <button class="tab-btn" data-tab="test">50問テスト</button>
+  </div>
+
+  <!-- TAB 1: PRACTICE -->
+  <div id="tab-practice">
+    <div id="practice-setup" class="card">
+      <div class="group">
+        <div class="section-label">① 練習のしかた</div>
+        <div class="seg-row" data-radio="pMode">
+          <button class="seg-btn active" data-val="en2ja">英→日 4択</button>
+          <button class="seg-btn" data-val="ja2en">日→英 4択</button>
+          <button class="seg-btn" data-val="card">カード</button>
+        </div>
+      </div>
+      <div class="group">
+        <div class="section-label">② 出題範囲</div>
+        <div class="range-row">
+          <span>No.</span>
+          <input type="number" id="pFrom" min="1" value="1" />
+          <span>〜</span>
+          <input type="number" id="pTo" min="1" value="100" />
+          <select id="pPreset" aria-label="出題範囲プリセット"></select>
+        </div>
+        <label class="check-line">
+          <input type="checkbox" id="pWeakOnly" />
+          <span>苦手な語句だけ（範囲内）</span>
+        </label>
+      </div>
+      <div class="group">
+        <div class="section-label">③ 問題数と順番</div>
+        <div class="seg-row" data-radio="pCount" style="margin-bottom:8px;">
+          <button class="seg-btn active" data-val="10">10問</button>
+          <button class="seg-btn" data-val="20">20問</button>
+          <button class="seg-btn" data-val="50">50問</button>
+          <button class="seg-btn" data-val="all">全部</button>
+        </div>
+        <div class="seg-row" data-radio="pOrder">
+          <button class="seg-btn active" data-val="random">ランダム</button>
+          <button class="seg-btn" data-val="seq">番号順</button>
+        </div>
+      </div>
+      <button class="primary-btn" id="pStartBtn">スタート</button>
+      <p class="msg-line hidden" id="pMsg"></p>
+    </div>
+
+    <div id="practice-run" class="card hidden">
+      <div class="quiz-meta">
+        <span id="pProgress">1 / 10</span>
+        <div>
+          <span class="badge" id="pNoBadge">No.1</span>
+          <button class="secondary-btn" id="pWeakToggle" style="padding:4px 9px;font-size:0.78rem;margin-left:4px;">苦手登録</button>
+          <button class="secondary-btn" id="pQuitBtn" style="padding:4px 9px;font-size:0.78rem;margin-left:4px;">終了</button>
+        </div>
+      </div>
+      <div id="pQuizArea">
+        <div class="q-word" id="pPrompt"></div>
+        <div class="choice-list" id="pChoices"></div>
+        <div class="feedback-box hidden" id="pFeedback"></div>
+        <button class="primary-btn hidden" id="pNextBtn" style="margin-top:12px;">次の問題へ</button>
+      </div>
+      <div id="pCardArea" class="hidden">
+        <div class="flashcard" id="pFlashcard">
+          <div class="q-word" id="cFront" style="margin:0;"></div>
+          <div class="note-small" id="cTapHint">タップして答えを表示</div>
+          <div class="ans-text hidden" id="cBack"></div>
+        </div>
+        <div class="seg-row">
+          <button class="secondary-btn" id="cMarkWeak" style="flex:1;color:var(--danger);border-color:#fca5a5;">まだ苦手</button>
+          <button class="primary-btn" id="cMarkOk" style="flex:1;">覚えた / 次へ</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="practice-done" class="card hidden">
+      <h2 style="margin:0 0 8px;font-size:1.15rem;">練習おつかれさまでした</h2>
+      <p id="pSummaryText" style="margin:0 0 12px;font-weight:700;"></p>
+      <div id="pMissedWrap"></div>
+      <div class="seg-row" style="margin-top:14px;">
+        <button class="secondary-btn" id="pRetryWeakBtn" style="flex:1;">間違えた問題だけ</button>
+        <button class="primary-btn" id="pBackBtn" style="flex:1;">設定に戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 50-Q TEST -->
+  <div id="tab-test" class="hidden">
+    <div id="test-setup" class="card">
+      <div class="group">
+        <div class="section-label">① テスト形式</div>
+        <div class="seg-row" data-radio="tDir" style="margin-bottom:8px;">
+          <button class="seg-btn active" data-val="ja2en">日本語 → 英語</button>
+          <button class="seg-btn" data-val="en2ja">英語 → 日本語</button>
+        </div>
+        <div class="seg-row" data-radio="tType">
+          <button class="seg-btn active" data-val="write">記述（書いて答える）</button>
+          <button class="seg-btn" data-val="choice">4択</button>
+        </div>
+        <p class="note-small">最大50問・制限時間7分。記述では「～」「…」「A・B」や括弧内は省略しても正解になります。</p>
+      </div>
+      <div class="group">
+        <div class="section-label">② 出題範囲</div>
+        <div class="range-row">
+          <span>No.</span>
+          <input type="number" id="tFrom" min="1" value="1" />
+          <span>〜</span>
+          <input type="number" id="tTo" min="1" value="100" />
+          <select id="tPreset" aria-label="テスト範囲プリセット"></select>
+        </div>
+      </div>
+      <button class="primary-btn" id="tStartBtn">テストをはじめる</button>
+      <p class="msg-line hidden" id="tMsg"></p>
+    </div>
+
+    <div id="test-run" class="card hidden">
+      <div class="quiz-meta">
+        <span id="tProgress">1 / 50</span>
+        <div>
+          <span class="badge" id="tTimer" style="background:var(--warn-soft);color:var(--warn);">07:00</span>
+          <button class="secondary-btn" id="tFinishEarlyBtn" style="padding:4px 9px;font-size:0.78rem;margin-left:4px;">採点する</button>
+        </div>
+      </div>
+      <div class="badge" id="tNoBadge" style="margin-bottom:4px;">No.1</div>
+      <div class="q-word" id="tPrompt"></div>
+      <div id="tWriteBox">
+        <input type="text" class="answer-input" id="tInput" placeholder="答えを入力（Enterで次へ）" autocomplete="off" autocapitalize="none" spellcheck="false" />
+        <button class="primary-btn" id="tSubmitWriteBtn">回答して次へ</button>
+      </div>
+      <div id="tChoiceBox" class="choice-list hidden"></div>
+    </div>
+
+    <div id="test-done" class="card hidden">
+      <h2 style="margin:0 0 8px;font-size:1.15rem;">テスト結果</h2>
+      <p id="tScoreText" style="margin:0 0 12px;font-size:1.1rem;font-weight:800;color:var(--primary-dark);"></p>
+      <div style="max-height:360px;overflow:auto;">
+        <table class="review-table" id="tReviewTable"></table>
+      </div>
+      <button class="primary-btn" id="tBackBtn" style="margin-top:14px;">設定に戻る</button>
+    </div>
+  </div>
+
+  <!-- FOOTER STATS -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div class="section-label" style="margin:0;">学習の記録</div>
+      <div style="display:flex;gap:8px;">
+        <button class="secondary-btn" id="showWeakBtn" style="padding:6px 10px;font-size:0.82rem;">苦手リストを見る</button>
+        <button class="danger-btn" id="clearStatsBtn">記録を消す</button>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-val" id="stSolved">0</div><div class="stat-lbl">解いた語句</div></div>
+      <div class="stat-box"><div class="stat-val" id="stWeak">0</div><div class="stat-lbl">苦手な語句</div></div>
+      <div class="stat-box"><div class="stat-val" id="stAcc">-</div><div class="stat-lbl">正答率</div></div>
+    </div>
+    <p class="sync-line" id="syncLine">学習記録と教材データはこの端末（ブラウザ）に保存されます。</p>
+    <div id="weakListPanel" class="hidden" style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px;max-height:300px;overflow:auto;"></div>
+  </div>
+</div>
+
+<script>
+let EMBEDDED_DATASETS = [];
+
+const state = {
+  datasets: [],
+  activeId: null,
+  pMode: "en2ja",
+  pCount: "10",
+  pOrder: "random",
+  tDir: "ja2en",
+  tType: "write",
+  pSession: null,
+  tSession: null,
+};
+
+const EMPTY_DS = { id: "none", title: "読み込み中", subtitle: "", items: [] };
+function currentDataset() {
+  return state.datasets.find(d => d.id === state.activeId) || state.datasets[0] || EMPTY_DS;
+}
+function currentItems() {
+  return currentDataset().items.map(r => ({ no: r[0], en: r[1], ja: r[2] }));
+}
+function storageKey() {
+  return "vocab_trainer_v1_" + currentDataset().id;
+}
+const statsCache = {};
+const sync = { db: null, uid: null, timers: {}, busy: {} };
+function blankStats() { return { solved: {}, correct: 0, attempts: 0, weak: {}, updatedAt: 0 }; }
+function loadStats() {
+  const id = currentDataset().id;
+  if (statsCache[id]) return JSON.parse(JSON.stringify(statsCache[id]));
+  let st = null;
+  try {
+    const raw = localStorage.getItem(storageKey());
+    if (raw) st = JSON.parse(raw);
+  } catch (e) {}
+  st = Object.assign(blankStats(), st || {});
+  statsCache[id] = st;
+  return JSON.parse(JSON.stringify(st));
+}
+function saveStats(st) {
+  const id = currentDataset().id;
+  st.updatedAt = Date.now();
+  statsCache[id] = JSON.parse(JSON.stringify(st));
+  try { localStorage.setItem(storageKey(), JSON.stringify(st)); } catch (e) {}
+  queueRemote(id);
+}
+function statsDoc(id) { return sync.db.doc("data/users/" + sync.uid + "/stats/" + id); }
+function queueRemote(id) {
+  if (!sync.db || !sync.uid) return;
+  clearTimeout(sync.timers[id]);
+  sync.timers[id] = setTimeout(() => pushRemote(id), 1200);
+}
+async function pushRemote(id) {
+  if (sync.busy[id]) { queueRemote(id); return; }
+  sync.busy[id] = true;
+  try {
+    const st = statsCache[id];
+    if (st) await statsDoc(id).set({ json: JSON.stringify(st), updatedAt: st.updatedAt || Date.now() });
+    setSyncLine("記録はアカウントに保存済み（他の端末でも続きから使えます）");
+  } catch (e) {
+    setSyncLine("アカウントへの保存に失敗しました。この端末には保存されています。");
+  } finally { sync.busy[id] = false; }
+}
+function setSyncLine(t) { const el = document.getElementById("syncLine"); if (el) el.textContent = t; }
+async function pullRemote(id) {
+  try {
+    const snap = await statsDoc(id).get();
+    if (!snap.exists) { if (statsCache[id] && statsCache[id].attempts) queueRemote(id); return; }
+    const remote = Object.assign(blankStats(), JSON.parse(snap.data().json || "{}"));
+    const prevActive = state.activeId; state.activeId = id;
+    const local = loadStats();
+    state.activeId = prevActive;
+    if ((remote.updatedAt || 0) > (local.updatedAt || 0)) {
+      statsCache[id] = remote;
+      try { localStorage.setItem("vocab_trainer_v1_" + id, JSON.stringify(remote)); } catch (e) {}
+    } else if ((local.updatedAt || 0) > (remote.updatedAt || 0) || (local.attempts && !remote.attempts)) {
+      queueRemote(id);
+    }
+  } catch (e) {}
+}
+async function startSync() {
+  try {
+    const user = await claude.use("user");
+    const db = await claude.use("db");
+    if (!user || !db) { setSyncLine("記録はこの端末に保存されます。"); return; }
+    sync.uid = await user.id();
+    sync.db = db;
+    if (!sync.uid) { sync.db = null; setSyncLine("記録はこの端末に保存されます。"); return; }
+    setSyncLine("アカウントの記録を確認中…");
+    await Promise.all(state.datasets.map(d => pullRemote(d.id)));
+    renderStats();
+    setSyncLine("記録はアカウントに保存済み（他の端末でも続きから使えます）");
+  } catch (e) {
+    setSyncLine("記録はこの端末に保存されます。");
+  }
+}
+function showMsg(id, text) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.classList.toggle("hidden", !text);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildPresets(selectEl, total) {
+  selectEl.innerHTML = "";
+  const allOpt = document.createElement("option");
+  allOpt.value = `1-${total}`;
+  allOpt.textContent = `全部（1〜${total}）`;
+  selectEl.appendChild(allOpt);
+  for (let s = 1; s <= total; s += 50) {
+    const e = Math.min(total, s + 49);
+    const opt = document.createElement("option");
+    opt.value = `${s}-${e}`;
+    opt.textContent = `No.${s} 〜 ${e}`;
+    selectEl.appendChild(opt);
+  }
+}
+
+function syncDatasetUI() {
+  const ds = currentDataset();
+  const maxNo = ds.items.length ? ds.items[ds.items.length - 1][0] : 1;
+  document.getElementById("datasetSubtitle").textContent = `${ds.title}（${ds.subtitle || ("No.1〜" + maxNo)}・${ds.items.length}項目）`;
+
+  const sel = document.getElementById("datasetSelect");
+  sel.innerHTML = "";
+  state.datasets.forEach(d => {
+    const opt = document.createElement("option");
+    opt.value = d.id;
+    opt.textContent = `${d.title}（${d.items.length}語）`;
+    if (d.id === ds.id) opt.selected = true;
+    sel.appendChild(opt);
+  });
+
+  ["pFrom", "tFrom"].forEach(id => {
+    const el = document.getElementById(id);
+    el.max = maxNo;
+    el.value = 1;
+  });
+  ["pTo", "tTo"].forEach(id => {
+    const el = document.getElementById(id);
+    el.max = maxNo;
+    el.value = Math.min(100, maxNo);
+  });
+  buildPresets(document.getElementById("pPreset"), maxNo);
+  buildPresets(document.getElementById("tPreset"), maxNo);
+  renderStats();
+}
+
+function renderStats() {
+  const st = loadStats();
+  document.getElementById("stSolved").textContent = Object.keys(st.solved).length;
+  document.getElementById("stWeak").textContent = Object.keys(st.weak).length;
+  document.getElementById("stAcc").textContent = st.attempts ? Math.round((st.correct / st.attempts) * 100) + "%" : "-";
+}
+
+function recordResult(no, ok) {
+  const st = loadStats();
+  st.solved[no] = true;
+  st.attempts += 1;
+  if (ok) st.correct += 1;
+  else st.weak[no] = true;
+  saveStats(st);
+  renderStats();
+}
+
+function makeChoices(target, pool, isEnToJa) {
+  const field = isEnToJa ? "ja" : "en";
+  const others = shuffle(pool.filter(x => x.no !== target.no && x[field] !== target[field])).slice(0, 3);
+  return shuffle([target, ...others]).map(x => ({ no: x.no, text: x[field], correct: x.no === target.no }));
+}
+
+function normAnswer(s) {
+  return String(s || "")
+    .toLowerCase()
+    .replace(/[\u3000\s]+/g, " ")
+    .replace(/[～~…・]/g, "")
+    .replace(/[［\[（\(][^］\]）\)]*[］\]）\)]/g, "")
+    .replace(/\b[ab]\b/g, "")
+    .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()'’"「」『』〈〉]/g, "")
+    .replace(/\s+/g, "")
+    .trim();
+}
+
+function checkTypedAnswer(userInput, expectedStr) {
+  const u = normAnswer(userInput);
+  if (!u) return false;
+  const variants = String(expectedStr).split(/[／/;；]/).map(v => normAnswer(v)).filter(Boolean);
+  if (variants.some(v => v === u)) return true;
+  const uLoose = normAnswer(String(userInput).replace(/\b(?:one's|someone|something|sb|sth)\b/gi, ""));
+  return variants.some(v => {
+    const vLoose = v.replace(/ones|someone|something|sbsth/g, "");
+    return uLoose && vLoose && uLoose === vLoose;
+  });
+}
+
+// ---------- RADIO & PRESET HANDLERS ----------
+document.querySelectorAll("[data-radio]").forEach(row => {
+  const key = row.getAttribute("data-radio");
+  row.addEventListener("click", e => {
+    const btn = e.target.closest(".seg-btn");
+    if (!btn) return;
+    row.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state[key] = btn.getAttribute("data-val");
+  });
+});
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const t = btn.getAttribute("data-tab");
+    document.getElementById("tab-practice").classList.toggle("hidden", t !== "practice");
+    document.getElementById("tab-test").classList.toggle("hidden", t !== "test");
+  });
+});
+
+function wirePreset(presetId, fromId, toId) {
+  document.getElementById(presetId).addEventListener("change", e => {
+    const [a, b] = e.target.value.split("-").map(Number);
+    document.getElementById(fromId).value = a;
+    document.getElementById(toId).value = b;
+  });
+}
+wirePreset("pPreset", "pFrom", "pTo");
+wirePreset("tPreset", "tFrom", "tTo");
+
+document.getElementById("datasetSelect").addEventListener("change", e => {
+  state.activeId = e.target.value;
+  if (state.tSession && state.tSession.timerId) clearInterval(state.tSession.timerId);
+  document.getElementById("practice-run").classList.add("hidden");
+  document.getElementById("practice-done").classList.add("hidden");
+  document.getElementById("practice-setup").classList.remove("hidden");
+  document.getElementById("test-run").classList.add("hidden");
+  document.getElementById("test-done").classList.add("hidden");
+  document.getElementById("test-setup").classList.remove("hidden");
+  document.getElementById("weakListPanel").classList.add("hidden");
+  syncDatasetUI();
+});
+
+// ---------- PRACTICE ----------
+function startPractice(customItems) {
+  showMsg("pMsg", "");
+  const all = currentItems();
+  let pool = customItems;
+  if (!pool) {
+    const a = Math.max(1, parseInt(document.getElementById("pFrom").value || "1", 10));
+    const b = Math.max(a, parseInt(document.getElementById("pTo").value || String(all.length), 10));
+    pool = all.filter(x => x.no >= a && x.no <= b);
+    if (document.getElementById("pWeakOnly").checked) {
+      const st = loadStats();
+      pool = pool.filter(x => st.weak[x.no]);
+    }
+  }
+  if (!pool.length) {
+    showMsg("pMsg", "条件に合う語句がありません（範囲や「苦手な語句だけ」を確認してください）。");
+    return;
+  }
+  let list = state.pOrder === "random" ? shuffle(pool) : pool.slice().sort((x, y) => x.no - y.no);
+  if (!customItems && state.pCount !== "all") {
+    list = list.slice(0, parseInt(state.pCount, 10));
+  }
+  state.pSession = { list, all, idx: 0, correct: 0, missed: [], answered: false };
+  document.getElementById("practice-setup").classList.add("hidden");
+  document.getElementById("practice-done").classList.add("hidden");
+  document.getElementById("practice-run").classList.remove("hidden");
+  renderPracticeQ();
+}
+
+function renderPracticeQ() {
+  const s = state.pSession;
+  if (s.idx >= s.list.length) return finishPractice();
+  const item = s.list[s.idx];
+  s.answered = false;
+  document.getElementById("pProgress").textContent = `${s.idx + 1} / ${s.list.length}`;
+  document.getElementById("pNoBadge").textContent = `No.${item.no}`;
+  const st = loadStats();
+  const wt = document.getElementById("pWeakToggle");
+  wt.textContent = st.weak[item.no] ? "苦手解除" : "苦手登録";
+
+  if (state.pMode === "card") {
+    document.getElementById("pQuizArea").classList.add("hidden");
+    document.getElementById("pCardArea").classList.remove("hidden");
+    document.getElementById("cFront").textContent = item.en;
+    document.getElementById("cBack").textContent = item.ja;
+    document.getElementById("cBack").classList.add("hidden");
+    document.getElementById("cTapHint").classList.remove("hidden");
+  } else {
+    document.getElementById("pQuizArea").classList.remove("hidden");
+    document.getElementById("pCardArea").classList.add("hidden");
+    const isEnToJa = state.pMode === "en2ja";
+    document.getElementById("pPrompt").textContent = isEnToJa ? item.en : item.ja;
+    const chBox = document.getElementById("pChoices");
+    chBox.innerHTML = "";
+    const fb = document.getElementById("pFeedback");
+    fb.className = "feedback-box hidden";
+    document.getElementById("pNextBtn").classList.add("hidden");
+
+    const choices = makeChoices(item, s.all, isEnToJa);
+    choices.forEach(c => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = c.text;
+      btn.addEventListener("click", () => {
+        if (s.answered) return;
+        s.answered = true;
+        chBox.querySelectorAll(".choice-btn").forEach((b, bi) => {
+          b.disabled = true;
+          if (choices[bi].correct) b.classList.add("correct");
+        });
+        if (c.correct) {
+          s.correct += 1;
+          recordResult(item.no, true);
+          fb.textContent = `正解！  ${item.en} ＝ ${item.ja}`;
+          fb.className = "feedback-box ok";
+        } else {
+          btn.classList.add("wrong");
+          s.missed.push(item);
+          recordResult(item.no, false);
+          fb.textContent = `不正解… 正解: ${isEnToJa ? item.ja : item.en}`;
+          fb.className = "feedback-box ng";
+        }
+        document.getElementById("pNextBtn").classList.remove("hidden");
+      });
+      chBox.appendChild(btn);
+    });
+  }
+}
+
+function finishPractice() {
+  const s = state.pSession;
+  document.getElementById("practice-run").classList.add("hidden");
+  document.getElementById("practice-done").classList.remove("hidden");
+  const total = s.list.length;
+  document.getElementById("pSummaryText").textContent =
+    state.pMode === "card"
+      ? `${total}問のカード演習を完了しました（苦手マーク ${s.missed.length}問）。`
+      : `正解 ${s.correct} / ${total} 問（正答率 ${Math.round((s.correct / total) * 100)}%）`;
+  const wrap = document.getElementById("pMissedWrap");
+  if (s.missed.length) {
+    wrap.innerHTML = "<table class='review-table'><tr><th>No.</th><th>英語</th><th>日本語</th></tr>" +
+      s.missed.map(x => `<tr><td>${x.no}</td><td>${escapeHtml(x.en)}</td><td>${escapeHtml(x.ja)}</td></tr>`).join("") +
+      "</table>";
+    document.getElementById("pRetryWeakBtn").classList.remove("hidden");
+  } else {
+    wrap.innerHTML = "<p class='note-small'>間違えた問題はありません。</p>";
+    document.getElementById("pRetryWeakBtn").classList.add("hidden");
+  }
+}
+
+document.getElementById("pStartBtn").addEventListener("click", () => startPractice());
+document.getElementById("pNextBtn").addEventListener("click", () => { state.pSession.idx += 1; renderPracticeQ(); });
+document.getElementById("pQuitBtn").addEventListener("click", () => {
+  document.getElementById("practice-run").classList.add("hidden");
+  document.getElementById("practice-setup").classList.remove("hidden");
+});
+document.getElementById("pBackBtn").addEventListener("click", () => {
+  document.getElementById("practice-done").classList.add("hidden");
+  document.getElementById("practice-setup").classList.remove("hidden");
+});
+document.getElementById("pRetryWeakBtn").addEventListener("click", () => startPractice(state.pSession.missed));
+document.getElementById("pFlashcard").addEventListener("click", () => {
+  document.getElementById("cBack").classList.toggle("hidden");
+  document.getElementById("cTapHint").classList.add("hidden");
+});
+document.getElementById("cMarkOk").addEventListener("click", () => {
+  const s = state.pSession;
+  const item = s.list[s.idx];
+  s.correct += 1;
+  recordResult(item.no, true);
+  s.idx += 1;
+  renderPracticeQ();
+});
+document.getElementById("cMarkWeak").addEventListener("click", () => {
+  const s = state.pSession;
+  const item = s.list[s.idx];
+  s.missed.push(item);
+  recordResult(item.no, false);
+  s.idx += 1;
+  renderPracticeQ();
+});
+document.getElementById("pWeakToggle").addEventListener("click", () => {
+  const item = state.pSession.list[state.pSession.idx];
+  const st = loadStats();
+  if (st.weak[item.no]) delete st.weak[item.no];
+  else st.weak[item.no] = true;
+  saveStats(st);
+  renderStats();
+  document.getElementById("pWeakToggle").textContent = st.weak[item.no] ? "苦手解除" : "苦手登録";
+});
+
+// ---------- 50-Q TEST ----------
+document.getElementById("tStartBtn").addEventListener("click", () => {
+  showMsg("tMsg", "");
+  const all = currentItems();
+  const a = Math.max(1, parseInt(document.getElementById("tFrom").value || "1", 10));
+  const b = Math.max(a, parseInt(document.getElementById("tTo").value || String(all.length), 10));
+  const pool = all.filter(x => x.no >= a && x.no <= b);
+  if (!pool.length) {
+    showMsg("tMsg", "範囲内の語句がありません。");
+    return;
+  }
+  const list = shuffle(pool).slice(0, 50);
+  if (state.tSession && state.tSession.timerId) clearInterval(state.tSession.timerId);
+  state.tSession = { list, all, idx: 0, results: [], secsLeft: 420, timerId: null };
+  document.getElementById("test-setup").classList.add("hidden");
+  document.getElementById("test-done").classList.add("hidden");
+  document.getElementById("test-run").classList.remove("hidden");
+
+  const updateTimer = () => {
+    const s = state.tSession;
+    const m = String(Math.floor(s.secsLeft / 60)).padStart(2, "0");
+    const sec = String(s.secsLeft % 60).padStart(2, "0");
+    document.getElementById("tTimer").textContent = `${m}:${sec}`;
+  };
+  updateTimer();
+  state.tSession.timerId = setInterval(() => {
+    state.tSession.secsLeft -= 1;
+    updateTimer();
+    if (state.tSession.secsLeft <= 0) finishTest();
+  }, 1000);
+  renderTestQ();
+});
+
+function renderTestQ() {
+  const s = state.tSession;
+  if (s.idx >= s.list.length) return finishTest();
+  const item = s.list[s.idx];
+  const isJa2En = state.tDir === "ja2en";
+  document.getElementById("tProgress").textContent = `${s.idx + 1} / ${s.list.length}`;
+  document.getElementById("tNoBadge").textContent = `No.${item.no}`;
+  document.getElementById("tPrompt").textContent = isJa2En ? item.ja : item.en;
+
+  if (state.tType === "write") {
+    document.getElementById("tWriteBox").classList.remove("hidden");
+    document.getElementById("tChoiceBox").classList.add("hidden");
+    const inp = document.getElementById("tInput");
+    inp.value = "";
+    setTimeout(() => inp.focus(), 10);
+  } else {
+    document.getElementById("tWriteBox").classList.add("hidden");
+    const chBox = document.getElementById("tChoiceBox");
+    chBox.classList.remove("hidden");
+    chBox.innerHTML = "";
+    const choices = makeChoices(item, s.all, !isJa2En);
+    choices.forEach(c => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = c.text;
+      btn.addEventListener("click", () => {
+        s.results.push({ item, userAns: c.text, ok: c.correct });
+        recordResult(item.no, c.correct);
+        s.idx += 1;
+        renderTestQ();
+      });
+      chBox.appendChild(btn);
+    });
+  }
+}
+
+function submitTestWrite() {
+  const s = state.tSession;
+  const item = s.list[s.idx];
+  const val = document.getElementById("tInput").value;
+  const expected = state.tDir === "ja2en" ? item.en : item.ja;
+  const ok = checkTypedAnswer(val, expected);
+  s.results.push({ item, userAns: val || "（未回答）", ok });
+  recordResult(item.no, ok);
+  s.idx += 1;
+  renderTestQ();
+}
+document.getElementById("tSubmitWriteBtn").addEventListener("click", submitTestWrite);
+document.getElementById("tInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); submitTestWrite(); }
+});
+document.getElementById("tFinishEarlyBtn").addEventListener("click", finishTest);
+document.getElementById("tBackBtn").addEventListener("click", () => {
+  document.getElementById("test-done").classList.add("hidden");
+  document.getElementById("test-setup").classList.remove("hidden");
+});
+
+function finishTest() {
+  const s = state.tSession;
+  if (!s) return;
+  if (s.timerId) { clearInterval(s.timerId); s.timerId = null; }
+  for (let i = s.results.length; i < s.list.length; i++) {
+    s.results.push({ item: s.list[i], userAns: "（時間切れ）", ok: false });
+  }
+  const okCount = s.results.filter(r => r.ok).length;
+  document.getElementById("test-run").classList.add("hidden");
+  document.getElementById("test-done").classList.remove("hidden");
+  document.getElementById("tScoreText").textContent = `得点：${okCount} / ${s.list.length} 問（${Math.round((okCount / s.list.length) * 100)}点）`;
+  const tbl = document.getElementById("tReviewTable");
+  tbl.innerHTML = "<tr><th>結果</th><th>No.</th><th>英語</th><th>日本語</th><th>あなたの回答</th></tr>" +
+    s.results.map(r => `<tr><td style="font-weight:800;color:${r.ok ? 'var(--success)' : 'var(--danger)'}">${r.ok ? '○' : '×'}</td><td>${r.item.no}</td><td>${escapeHtml(r.item.en)}</td><td>${escapeHtml(r.item.ja)}</td><td>${escapeHtml(r.userAns)}</td></tr>`).join("");
+}
+
+// ---------- WEAK LIST & CLEAR ----------
+document.getElementById("showWeakBtn").addEventListener("click", () => {
+  const panel = document.getElementById("weakListPanel");
+  if (!panel.classList.contains("hidden")) {
+    panel.classList.add("hidden");
+    return;
+  }
+  const st = loadStats();
+  const weakItems = currentItems().filter(x => st.weak[x.no]);
+  panel.classList.remove("hidden");
+  if (!weakItems.length) {
+    panel.innerHTML = "<p class='note-small'>現在、苦手な語句はありません。</p>";
+    return;
+  }
+  panel.innerHTML = "<table class='review-table'><tr><th>No.</th><th>英語</th><th>日本語</th><th></th></tr>" +
+    weakItems.map(x => `<tr><td>${x.no}</td><td>${escapeHtml(x.en)}</td><td>${escapeHtml(x.ja)}</td><td><button class='secondary-btn rm-weak' data-no='${x.no}' style='padding:3px 8px;font-size:0.76rem;'>解除</button></td></tr>`).join("") +
+    "</table>";
+  panel.querySelectorAll(".rm-weak").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const no = btn.getAttribute("data-no");
+      const cur = loadStats();
+      delete cur.weak[no];
+      saveStats(cur);
+      renderStats();
+      btn.closest("tr").remove();
+    });
+  });
+});
+
+let clearArmed = null;
+document.getElementById("clearStatsBtn").addEventListener("click", () => {
+  const btn = document.getElementById("clearStatsBtn");
+  if (!clearArmed) {
+    btn.textContent = "もう一度押すと消去";
+    clearArmed = setTimeout(() => { btn.textContent = "記録を消す"; clearArmed = null; }, 4000);
+    return;
+  }
+  clearTimeout(clearArmed); clearArmed = null;
+  btn.textContent = "記録を消す";
+  saveStats(blankStats());
+  renderStats();
+  document.getElementById("weakListPanel").classList.add("hidden");
+});
+
+// ---------- OFFLINE XLSX / CSV PARSER ----------
+function u16(dv, off) { return dv.getUint16(off, true); }
+function u32(dv, off) { return dv.getUint32(off, true); }
+
+async function inflateRaw(bytes) {
+  const ds = new DecompressionStream("deflate-raw");
+  const writer = ds.writable.getWriter();
+  writer.write(bytes);
+  writer.close();
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+
+async function unzipEntries(buf) {
+  const dv = new DataView(buf);
+  const bytes = new Uint8Array(buf);
+  let eocdOff = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 66000); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocdOff = i; break; }
+  }
+  if (eocdOff < 0) throw new Error("ZIP形式として認識できません。");
+  const cdCount = u16(dv, eocdOff + 10);
+  let off = u32(dv, eocdOff + 16);
+  const out = {};
+  const td = new TextDecoder("utf-8");
+  for (let i = 0; i < cdCount; i++) {
+    if (u32(dv, off) !== 0x02014b50) break;
+    const method = u16(dv, off + 10);
+    const compSize = u32(dv, off + 20);
+    const nameLen = u16(dv, off + 28);
+    const extraLen = u16(dv, off + 30);
+    const commentLen = u16(dv, off + 32);
+    const lfhOff = u32(dv, off + 42);
+    const name = td.decode(bytes.subarray(off + 46, off + 46 + nameLen));
+    const lfhNameLen = u16(dv, lfhOff + 26);
+    const lfhExtraLen = u16(dv, lfhOff + 28);
+    const dataStart = lfhOff + 30 + lfhNameLen + lfhExtraLen;
+    const compBytes = bytes.subarray(dataStart, dataStart + compSize);
+    if (method === 0) out[name] = compBytes;
+    else if (method === 8) out[name] = await inflateRaw(compBytes);
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+  return out;
+}
+
+function colRefToIdx(ref) {
+  const m = String(ref || "").match(/^([A-Z]+)/i);
+  if (!m) return -1;
+  let col = 0;
+  for (const ch of m[1].toUpperCase()) col = col * 26 + (ch.charCodeAt(0) - 64);
+  return col - 1;
+}
+
+function parseSharedStrings(xmlText) {
+  if (!xmlText) return [];
+  const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+  return Array.from(doc.getElementsByTagName("si")).map(si =>
+    Array.from(si.getElementsByTagName("t")).map(t => t.textContent || "").join("")
+  );
+}
+
+function parseSheetRows(xmlText, sst) {
+  const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+  const rows = [];
+  for (const r of Array.from(doc.getElementsByTagName("row"))) {
+    const arr = [];
+    let fallbackIdx = 0;
+    for (const c of Array.from(r.getElementsByTagName("c"))) {
+      const idx = colRefToIdx(c.getAttribute("r"));
+      const ci = idx >= 0 ? idx : fallbackIdx;
+      fallbackIdx = ci + 1;
+      const tp = c.getAttribute("t");
+      let val = "";
+      if (tp === "inlineStr") {
+        val = Array.from(c.getElementsByTagName("t")).map(t => t.textContent || "").join("");
+      } else {
+        const vEl = c.getElementsByTagName("v")[0];
+        if (vEl) {
+          val = vEl.textContent || "";
+          if (tp === "s") val = sst[parseInt(val, 10)] ?? "";
+        }
+      }
+      arr[ci] = val;
+    }
+    if (arr.some(v => v !== undefined && String(v).trim() !== "")) rows.push(arr);
+  }
+  return rows;
+}
+
+function rowsToVocabItems(rows) {
+  if (!rows.length) return [];
+  const hdr = rows[0].map(x => String(x || "").trim().toLowerCase());
+  let cNo = hdr.findIndex(h => h === "no" || h === "no." || h === "番号");
+  let cEn = hdr.findIndex(h => ["英語", "英熟語", "単語", "english", "en", "word"].includes(h));
+  let cJa = hdr.findIndex(h => ["日本語", "意味", "日本語（アプリ用）", "日本語（中心訳）", "japanese", "ja", "meaning"].includes(h));
+  const hasHeader = (cEn >= 0 || cJa >= 0 || cNo >= 0);
+  if (cEn < 0) cEn = cNo === 0 || !hasHeader ? 1 : 0;
+  if (cJa < 0) cJa = cEn + 1;
+  const start = hasHeader ? 1 : 0;
+  const items = [];
+  let seq = 1;
+  for (let i = start; i < rows.length; i++) {
+    const r = rows[i];
+    const en = String(r[cEn] || "").trim();
+    const ja = String(r[cJa] || "").trim();
+    if (!en || !ja) continue;
+    const rawNo = cNo >= 0 ? parseInt(String(r[cNo] || ""), 10) : NaN;
+    const no = Number.isFinite(rawNo) && rawNo > 0 ? rawNo : seq;
+    items.push([no, en, ja]);
+    seq += 1;
+  }
+  return items;
+}
+
+async function parseXlsxFile(file) {
+  const entries = await unzipEntries(await file.arrayBuffer());
+  const td = new TextDecoder("utf-8");
+  const sst = parseSharedStrings(entries["xl/sharedStrings.xml"] ? td.decode(entries["xl/sharedStrings.xml"]) : "");
+  const wbDoc = new DOMParser().parseFromString(td.decode(entries["xl/workbook.xml"]), "application/xml");
+  const relsDoc = new DOMParser().parseFromString(td.decode(entries["xl/_rels/workbook.xml.rels"]), "application/xml");
+  const relMap = {};
+  for (const rel of Array.from(relsDoc.getElementsByTagName("Relationship"))) {
+    relMap[rel.getAttribute("Id")] = rel.getAttribute("Target");
+  }
+  const imported = [];
+  for (const sh of Array.from(wbDoc.getElementsByTagName("sheet"))) {
+    const name = sh.getAttribute("name") || "Sheet";
+    const rid = sh.getAttribute("r:id") || sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+    let target = (relMap[rid] || "").replace(/^\/+/, "");
+    if (!target.startsWith("xl/")) target = "xl/" + target;
+    if (!entries[target]) continue;
+    const items = rowsToVocabItems(parseSheetRows(td.decode(entries[target]), sst));
+    if (items.length >= 3) {
+      imported.push({
+        id: "sheet_" + name,
+        title: name,
+        subtitle: "Excel読込",
+        items,
+      });
+    }
+  }
+  return imported;
+}
+
+function parseCsvText(text) {
+  const rows = [];
+  let row = [], cur = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cur += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === ",") { row.push(cur); cur = ""; }
+      else if (ch === "\r" || ch === "\n") {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(cur); rows.push(row); row = []; cur = "";
+      } else cur += ch;
+    }
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rowsToVocabItems(rows);
+}
+
+document.getElementById("fileInput").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById("uploadStatus");
+  statusEl.classList.remove("hidden");
+  statusEl.textContent = `読み込み中: ${file.name} ...`;
+  try {
+    let added = [];
+    if (file.name.toLowerCase().endsWith(".xlsx")) {
+      added = await parseXlsxFile(file);
+    } else {
+      const items = parseCsvText(await file.text());
+      if (items.length) {
+        added = [{
+          id: "imp_" + Date.now(),
+          title: file.name,
+          subtitle: `CSV読込・${items.length}項目`,
+          items,
+        }];
+      }
+    }
+    if (!added.length) throw new Error("有効な「No. / 英語 / 日本語」データが見つかりませんでした。");
+    added.forEach(d => {
+      const exIdx = state.datasets.findIndex(x => x.id === d.id);
+      if (exIdx >= 0) state.datasets[exIdx] = d;
+      else state.datasets.push(d);
+    });
+    state.activeId = added[0].id;
+    try { localStorage.setItem("vocab_trainer_last_ds", state.activeId); } catch (err) {}
+    const ok = persistDatasets();
+    syncDatasetUI();
+    refreshEmptyState();
+    if (!ok) throw new Error("端末への保存に失敗しました（容量不足の可能性）。この画面では使えますが、次回は再読込が必要です。");
+    statusEl.textContent = `読込完了：${added.length}シート（先頭: ${added[0].title} / ${added[0].items.length}項目）を切り替えました。`;
+  } catch (err) {
+    statusEl.textContent = `読込エラー：${err.message}`;
+  } finally {
+    e.target.value = "";
+  }
+});
+
+const DS_KEY = "vocab_trainer_datasets_v1";
+function persistDatasets() {
+  try { localStorage.setItem(DS_KEY, JSON.stringify(state.datasets)); return true; }
+  catch (e) { return false; }
+}
+function refreshEmptyState() {
+  const empty = !state.datasets.length;
+  document.getElementById("onboard").classList.toggle("hidden", !empty);
+  document.getElementById("removeDsBtn").classList.toggle("hidden", empty);
+  document.getElementById("datasetSelect").classList.toggle("hidden", empty);
+  document.querySelector(".tabs").classList.toggle("hidden", empty);
+  document.getElementById("tab-practice").classList.toggle("hidden", empty || document.querySelector(".tab-btn.active").dataset.tab !== "practice");
+  document.getElementById("tab-test").classList.toggle("hidden", empty || document.querySelector(".tab-btn.active").dataset.tab !== "test");
+  if (empty) document.getElementById("datasetSubtitle").textContent = "教材が未登録です";
+}
+function loadData() {
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(DS_KEY) || "[]"); } catch (e) {}
+  state.datasets = Array.isArray(saved) ? saved : [];
+  let last = null;
+  try { last = localStorage.getItem("vocab_trainer_last_ds"); } catch (e) {}
+  state.activeId = state.datasets.some(d => d.id === last) ? last : (state.datasets[0] ? state.datasets[0].id : null);
+  if (state.datasets.length) syncDatasetUI();
+  refreshEmptyState();
+}
+let removeArmed = null;
+document.getElementById("removeDsBtn").addEventListener("click", () => {
+  const btn = document.getElementById("removeDsBtn");
+  if (!removeArmed) {
+    btn.textContent = "もう一度押すと削除";
+    removeArmed = setTimeout(() => { btn.textContent = "この教材を削除"; removeArmed = null; }, 4000);
+    return;
+  }
+  clearTimeout(removeArmed); removeArmed = null; btn.textContent = "この教材を削除";
+  state.datasets = state.datasets.filter(d => d.id !== state.activeId);
+  persistDatasets();
+  state.activeId = state.datasets[0] ? state.datasets[0].id : null;
+  if (state.datasets.length) syncDatasetUI();
+  refreshEmptyState();
+});
+document.getElementById("datasetSelect").addEventListener("change", e => {
+  try { localStorage.setItem("vocab_trainer_last_ds", e.target.value); } catch (err) {}
+});
+loadData();
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}
+</script>
+</body>
+</html>
